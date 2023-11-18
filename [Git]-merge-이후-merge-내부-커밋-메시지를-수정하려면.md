@@ -15,5 +15,5 @@ integration-test 브랜치를 main에 merge 하였다. merge 이후 merge에 내
 ### 적용하지 못한 방법
 
 1. merge 커밋과 내부 커밋 메시지 모두 main 브랜치에서 rebase -i로 커밋 메시지를 수정한다. 
-2. rebase -i시, 수정할 커밋만 edit 상태로 바꾸면, 다음과 같이 merge 커밋의 모든 내부 커밋들이 merge 커밋 밖으로 나오게 된다. 즉, 중복된 커밋이 생성된다.
+2. rebase -i 에서 수정할 커밋만 reword 상태로 바꾸면, 다음과 같이 merge 커밋의 모든 내부 커밋들이 merge 커밋 밖으로 나오게 된다. 즉, 중복된 커밋이 생성된다.
     > <img width="320" alt="image" src="https://github.com/yongki150/wanted-pre-onboarding-backend/assets/53007747/32758c1f-ba9d-4004-95cd-70a228699715">

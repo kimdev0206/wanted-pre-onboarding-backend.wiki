@@ -9,7 +9,7 @@
 
 ### post 테이블
 
-기존 post 테이블을 그대로 사용하였습니다.
+기존 post 테이블 입니다.
 
 ```txt
 Field       |Type        |Null|Key|Default          |Extra                                        |
@@ -103,7 +103,7 @@ const getBreadcrumbs = async (postSeq) => {
 
 ### API 처리시간 결과
 
-depth 칼럼을 추가하지 않은 경우와 큰 차이가 없습니다. 즉, 칼럼 저장 비용만 늘어났습니다.
+[1. 기존 post 테이블 사용](#1.-기존-post-테이블-사용) 방법과 큰 차이가 없습니다. 즉, reverse 메소드의 비용은 적습니다. 본 방법은 칼럼 저장 비용만 늘어났습니다.
 
 ```bash
 2023-11-19 19:10:27 ｜ info: GET /post/985 ｜ 200 ｜ 68.400 ms
@@ -141,26 +141,37 @@ path        |json        |YES |   |                 |                           
 
 게시글 조회시 path 칼럼만 추가됩니다. 추가로 처리할 비즈니스 로직은 존재하지 않습니다.
 
-```js
-const query = `
-  SELECT 	
-    p.post_title AS postTitle,
-    p.post_content AS postContent,
-    u.user_email AS userEmail,
-    u.user_seq AS userSeq,
-    p.created_at AS createdAt,
-    p.updated_at As updatedAt,
-    p.path AS path                // +++ 추가
-  FROM user AS u      
-  INNER JOIN post AS p
-    ON u.user_seq = p.user_seq
-  WHERE p.post_seq = ${postSeq};
-`;
+```sql
+SELECT 
+  p.post_title AS postTitle, 
+  p.post_content AS postContent, 
+  u.user_email AS userEmail, 
+  u.user_seq AS userSeq, 
+  p.created_at AS createdAt, 
+  p.updated_at As updatedAt, 
+  p.path AS path              // +++ 추가 
+FROM 
+  user AS u 
+  INNER JOIN post AS p ON u.user_seq = p.user_seq 
+WHERE 
+  p.post_seq = ${postSeq};
 ```
 
 ### API 처리시간 결과
 
-여타 방법과 비교하여 눈에 띄는 단축입니다. 단, 게시글에 수정이 필요하다면 관련 레코드를 모두 수정해주어야합니다.
+[1. 기존 post 테이블 사용](#1.-기존-post-테이블-사용) 방법과, [2. depth 칼럼 추가](#2.-depth-칼럼-추가) 방법과 비교하면 처리시간이 크게 향상되었습니다. 단, 게시글 간의 관계에 수정이 있다면 큰 비용이 요구됩니다.
+
+```
+1 ← 11 ← 21 ← 31 ← 41 ← 51
+1 ← 12 ← 22 ← 32 관계에서
+21의 부모게시글 일련번호를 12로 수정한다면,
+
+21 게시글의 path 를 [1, 11] 에서 [1, 12]
+31 게시글의 path 를 [1, 11, 21] 에서 [1, 12, 21]
+41 게시글의 path 를 [1, 11, 21, 31] 에서 [1, 12, 21, 31]
+51 게시글의 path 를 [1, 11, 21, 31, 41] 에서 [1, 12, 21, 31, 41]
+총 4번의 수정 작업이 요구됩니다.
+```
 
 ```bash
 2023-11-19 18:43:50 ｜ info: GET /post/985 ｜ 200 ｜ 12.606 ms
@@ -173,4 +184,60 @@ const query = `
 2023-11-19 18:44:03 ｜ info: GET /post/985 ｜ 200 ｜ 2.778 ms
 2023-11-19 18:44:04 ｜ info: GET /post/985 ｜ 200 ｜ 2.618 ms
 2023-11-19 18:44:05 ｜ info: GET /post/985 ｜ 200 ｜ 3.404 ms
+```
+
+## 4. 재귀 쿼리
+
+### post 테이블
+
+기존 post 테이블 입니다.
+
+### 주요 비즈니스 로직
+
+breadcrumbs를 도출하기 위해 루프를 돌며 부모게시글 일련번호 탐색을 API단에서 하지 않고, DB단에서 처리합니다.
+
+```sql
+WITH RECURSIVE cte AS (
+  SELECT 
+    post_seq, 
+    parent_seq 
+  FROM 
+    post 
+  WHERE 
+    post_seq = ${postSeq} 
+  UNION ALL 
+  SELECT 
+    p.post_seq, 
+    p.parent_seq 
+  FROM 
+    post AS p 
+    INNER JOIN cte AS c ON c.parent_seq = p.post_seq
+) 
+SELECT 
+  post_seq AS postSeq 
+FROM 
+  cte;
+```
+
+### API 처리시간 결과
+
+[3. path 칼럼 추가](#3.-path-칼럼-추가) 방법과 비슷한 처리시간 향상을 보여줍니다. 또한 다음과 같이 수정에 대한 비용도 감소합니다.
+
+```
+1 ← 11 ← 21 ← 31 ← 41 ← 51
+1 ← 12 ← 22 ← 32 관계에서
+21의 부모게시글 일련번호를 12로 수정한다면, 그대로 하나의 수정 작업만 요구됩니다.
+```
+
+```bash
+2023-11-19 21:27:59 ｜ info: GET /post/985 ｜ 200 ｜ 23.526 ms
+2023-11-19 21:28:00 ｜ info: GET /post/985 ｜ 200 ｜ 8.441 ms
+2023-11-19 21:28:01 ｜ info: GET /post/985 ｜ 200 ｜ 5.018 ms
+2023-11-19 21:28:02 ｜ info: GET /post/985 ｜ 200 ｜ 3.333 ms
+2023-11-19 21:28:03 ｜ info: GET /post/985 ｜ 200 ｜ 3.613 ms
+2023-11-19 21:28:03 ｜ info: GET /post/985 ｜ 200 ｜ 2.707 ms
+2023-11-19 21:28:04 ｜ info: GET /post/985 ｜ 200 ｜ 2.909 ms
+2023-11-19 21:28:05 ｜ info: GET /post/985 ｜ 200 ｜ 3.045 ms
+2023-11-19 21:28:06 ｜ info: GET /post/985 ｜ 200 ｜ 3.513 ms
+2023-11-19 21:28:07 ｜ info: GET /post/985 ｜ 200 ｜ 3.816 ms
 ```

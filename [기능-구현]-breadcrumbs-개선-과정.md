@@ -2,8 +2,8 @@
 > 
 > - 로컬 환경에서 테스트하였습니다.
 > - 446개의 데이터를 자동화해서 삽입하였습니다. 
-> - postSeq(게시글 일련번호) = 985의 경우, 최대 depth인 99의 breadcrumbs를 보유합니다.
-> - morgan 라이브러리에서 제공하는 http reponse time 을 기준으로 측정하였습니다.
+> - postSeq(게시글 일련번호) = 985의 경우, 최대 depth인 100의 breadcrumbs를 보유합니다.
+> - morgan 패키지에서 제공하는 http reponse time 을 기준으로 측정하였습니다. 즉, API ↔ DB 간의 처리시간만 측정합니다.
 
 ## 1. 기존 post 테이블 사용
 
@@ -45,7 +45,7 @@ const getBreadcrumbs = async (postSeq) => {
 };
 ```
 
-### API 수동 테스트 결과
+### API 처리시간 결과
 
 ```bash
 2023-11-19 16:44:28 ｜ info: GET /post/985 ｜ 200 ｜ 65.068 ms
@@ -64,7 +64,7 @@ const getBreadcrumbs = async (postSeq) => {
 
 ### post 테이블
 
-post 테이블에 depth 칼럼을 추가하였습니다.
+기존 post 테이블에 depth 칼럼을 추가하였습니다.
 
 ```txt
 Field       |Type        |Null|Key|Default          |Extra                                        |
@@ -101,7 +101,7 @@ const getBreadcrumbs = async (postSeq) => {
 };
 ```
 
-### 테스트 결과
+### API 처리시간 결과
 
 ```bash
 2023-11-19 16:28:13 ｜ info: GET /post/985 ｜ 200 ｜ 67.805 ms
@@ -116,4 +116,57 @@ const getBreadcrumbs = async (postSeq) => {
 2023-11-19 16:28:22 ｜ info: GET /post/985 ｜ 200 ｜ 44.841 ms
 ```
 
-## 3. depth 칼럼 제거, path 칼럼 추가
+## 3. path 칼럼 추가
+
+### post 테이블
+
+기존 post 테이블에 path 칼럼을 추가하였습니다.
+
+```bash
+Field       |Type        |Null|Key|Default          |Extra                                        |
+------------+------------+----+---+-----------------+---------------------------------------------+
+post_seq    |int         |NO  |PRI|                 |auto_increment                               |
+user_seq    |int         |NO  |MUL|                 |                                             |
+post_title  |varchar(60) |NO  |   |                 |                                             |
+post_content|varchar(600)|YES |   |                 |                                             |
+created_at  |timestamp   |NO  |   |CURRENT_TIMESTAMP|DEFAULT_GENERATED                            |
+updated_at  |timestamp   |NO  |   |CURRENT_TIMESTAMP|DEFAULT_GENERATED on update CURRENT_TIMESTAMP|
+parent_seq  |int         |YES |   |                 |                                             |
+path        |json        |YES |   |                 |                                             |
+```
+
+### 주요 비즈니스 로직
+
+게시글 조회시 path 칼럼만 추가됩니다. 추가로 처리할 비즈니스 로직은 존재하지 않습니다.
+
+```js
+const query = `
+  SELECT 	
+    p.post_title AS postTitle,
+    p.post_content AS postContent,
+    u.user_email AS userEmail,
+    u.user_seq AS userSeq,
+    p.created_at AS createdAt,
+    p.updated_at As updatedAt,
+    p.path AS path                // +++ 추가
+  FROM user AS u      
+  INNER JOIN post AS p
+    ON u.user_seq = p.user_seq
+  WHERE p.post_seq = ${postSeq};
+`;
+```
+
+### API 처리시간 결과
+
+```bash
+2023-11-19 17:44:20 ｜ info: GET /post/985 ｜ 200 ｜ 10.108 ms
+2023-11-19 17:46:54 ｜ info: GET /post/985 ｜ 200 ｜ 4.209 ms
+2023-11-19 17:46:55 ｜ info: GET /post/985 ｜ 200 ｜ 2.801 ms
+2023-11-19 17:46:56 ｜ info: GET /post/985 ｜ 200 ｜ 3.036 ms
+2023-11-19 17:46:57 ｜ info: GET /post/985 ｜ 200 ｜ 3.448 ms
+2023-11-19 17:46:58 ｜ info: GET /post/985 ｜ 200 ｜ 2.567 ms
+2023-11-19 17:46:58 ｜ info: GET /post/985 ｜ 200 ｜ 3.041 ms
+2023-11-19 17:46:59 ｜ info: GET /post/985 ｜ 200 ｜ 2.761 ms
+2023-11-19 17:48:00 ｜ info: GET /post/985 ｜ 200 ｜ 3.829 ms
+2023-11-19 17:48:15 ｜ info: GET /post/985 ｜ 200 ｜ 2.705 ms
+```

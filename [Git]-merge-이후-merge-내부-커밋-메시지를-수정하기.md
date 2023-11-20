@@ -1,22 +1,38 @@
 ## 배경
 
-main 브랜치에서 분기한 integration-test 브랜치의 작업을 마쳤고, main에 merge 하였습니다. 
+main 브랜치에서 분기한 B 브랜치의 작업을 마쳤고, main에 merge 하였습니다. 
 
-  <img width="320" alt="image" src="https://github.com/yongki150/wanted-pre-onboarding-backend/assets/53007747/1dcb72c6-2bff-4445-9da6-2e6e138ecb8c">
+![image](https://github.com/yongki150/wanted-pre-onboarding-backend/assets/53007747/d0435b07-0ffc-4fb6-bf06-13e1c4fd1ce4)
 
 <br/>
 
-merge 이후, merge 내부 커밋 메시지를 수정하고 싶었습니다.
+merge 이후, merge 커밋에 포함된 커밋들 중 최근 커밋 메시지를 수정하고 싶었습니다.
 
-## 적용한 방법
+## A 방법
 
-1. main 브랜치를 merge 커밋 이전 상태로 되돌립니다 (reflog or reset --hard).
-2. integration-test 브랜치에서 rebase -i 로 커밋 메시지를 수정합니다.
-3. main 브랜치에서 다시 merge 합니다.
+1. main 브랜치를 merge 커밋 이전 상태로 되돌립니다.
+2. B 브랜치에서 `git rebase -i HEAD~1` 을 입력합니다. HEAD~1은 해당 브랜치의 최근 커밋을 의미합니다. 
+3. B 브랜치에서 커밋의 상태를 reword 로 변경후, 커밋 메시지를 수정합니다.
+4. main 브랜치에서 다시 B 브랜치를 merge 합니다.
 
-## 적용하지 못한 방법
+## (실패) B 방법
 
-1. main 브랜치에서 merge 내부 커밋 메시지를 수정합니다 (rebase -i).
-2. 수정할 커밋 하나만 reword 상태로 바꿔도, merge 내부 커밋들이 모두 merge 커밋 밖으로 나오게 됩니다. 즉, 중복된 커밋이 생성됩니다.
-    > <br/>
-    > <img width="320" alt="image" src="https://github.com/yongki150/wanted-pre-onboarding-backend/assets/53007747/32758c1f-ba9d-4004-95cd-70a228699715">
+1. main 브랜치에서 `git rebase -i HEAD~1` 을 입력합니다. main 브랜치에서 최근 커밋은 merge 커밋입니다.
+2. git rebase -i 내부에서 merge 커밋에 포함된 커밋들을 확인할 수 있습니다. 이중 최근 커밋만 상태를 reword로 변경후, 커밋 메시지를 수정합니다.
+3. 다음과 같은 현상이 발생했습니다.
+    - merge 커밋은 사라졌습니다.
+    - merge 커밋에 포함된 커밋들이 merge 커밋 밖으로 나오게 되었습니다. 이때, 커밋 날짜는 동일해도 커밋 해시가 바뀌게 됩니다.
+
+![image](https://github.com/yongki150/wanted-pre-onboarding-backend/assets/53007747/0aa65d6a-bf57-48b6-859f-ebe2521aebb2)
+
+## C 방법
+
+1. main 브랜치에서 `git rebase -i --rebase-merges HEAD~1` 을 입력합니다. 
+2. git rebase -i 내부에서 merge 커밋에 포함된 커밋들을 확인할 수 있습니다. 이중 최근 커밋만 상태를 reword로 변경후, 커밋 메시지를 수정합니다.
+3. merge 커밋에 포함된 최근 커밋 메시지가 수정되었고, merge 커밋도 유지되어있습니다.
+
+![image](https://github.com/yongki150/wanted-pre-onboarding-backend/assets/53007747/5b8d18b8-4351-46de-8cd1-60d5ffc72680)
+
+### 참고문헌
+
+> https://stackoverflow.com/questions/9930637/edit-a-merge-commit-with-git-rebase

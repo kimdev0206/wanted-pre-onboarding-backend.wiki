@@ -4,7 +4,7 @@
 > - 게시글을 자동화해서 삽입하였습니다. (depth = 1000 설정시, 게시글 1,000개 생성)
 >  > WARNING:
 >  >
->  > depth = 1001 부터는 [(개선) 재귀 쿼리](#개선-재귀-쿼리) 방법에서 제약이 있습니다.
+>  > depth = 1001 부터는 [(성공) 재귀 쿼리](#성공-재귀-쿼리) 방법에서 제약이 있습니다.
 >  > ```sql
 >  > SQL Error [3636] [HY000]: Recursive query aborted after 1001 iterations. Try increasing @@cte_max_recursion_depth to a larger value.
 >  > ```
@@ -120,7 +120,7 @@ const getBreadcrumbs = async (postSeq) => {
 2023-11-22 11:19:13 ｜ info: GET /post/999998 ｜ 200 ｜ 299.156 ms
 ```
 
-## (절반만 개선) path 칼럼 추가
+## (절반만 성공) path 칼럼 추가
 
 ### 테이블 변경여부
 
@@ -151,7 +151,7 @@ SELECT
   u.user_seq AS userSeq, 
   p.created_at AS createdAt, 
   p.updated_at As updatedAt, 
-  p.path AS path              // +++ 추가 
+  p.path AS path
 FROM 
   user AS u 
   INNER JOIN post AS p ON u.user_seq = p.user_seq 
@@ -184,7 +184,7 @@ WHERE
 2023-11-22 11:29:52 ｜ info: GET /post/999998 ｜ 200 ｜ 5.208 ms
 ```
 
-## (개선) 재귀 쿼리
+## (성공) 재귀 쿼리
 
 ### 테이블 변경여부
 
@@ -218,7 +218,7 @@ FROM
 ```
 
 ### API 처리시간 결과
-[path 칼럼 추가](#절반만-개선-path-칼럼-추가) 방법과 비슷한 처리시간 향상을 보여줍니다. 또한 다음과 같이 수정에 대한 비용도 감소합니다.
+[path 칼럼 추가](#절반만-성공-path-칼럼-추가) 방법과 비슷한 처리시간 향상을 보여줍니다. 또한 다음과 같이 수정에 대한 비용도 감소합니다.
 
 ```
 1 ← 11 ← 21 ← 31 ← 41 ← 51

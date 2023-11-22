@@ -33,6 +33,6 @@ merge 이후, merge 커밋에 포함된 커밋들 중 최근 커밋 메시지를
 
 ![image](https://github.com/yongki150/wanted-pre-onboarding-backend/assets/53007747/5b8d18b8-4351-46de-8cd1-60d5ffc72680)
 
-### 참고문헌
+## 참고문헌
 
 > https://stackoverflow.com/questions/9930637/edit-a-merge-commit-with-git-rebase

@@ -13,7 +13,7 @@
 
 ## 기존 post 테이블 사용
 
-### post 테이블
+### 테이블 변경여부
 
 기존 post 테이블 입니다.
 
@@ -66,7 +66,7 @@ const getBreadcrumbs = async (postSeq) => {
 
 ## (실패) depth 칼럼 추가
 
-### post 테이블
+### 테이블 변경여부
 
 기존 post 테이블에 depth 칼럼을 추가하였습니다.
 
@@ -122,7 +122,7 @@ const getBreadcrumbs = async (postSeq) => {
 
 ## (절반만 개선) path 칼럼 추가
 
-### post 테이블
+### 테이블 변경여부
 
 기존 post 테이블에 path 칼럼을 추가하였습니다.
 
@@ -186,7 +186,7 @@ WHERE
 
 ## (개선) 재귀 쿼리
 
-### post 테이블
+### 테이블 변경여부
 
 기존 post 테이블 입니다.
 
@@ -236,3 +236,7 @@ FROM
 2023-11-22 11:36:30 ｜ info: GET /post/999998 ｜ 200 ｜ 5.370 ms
 2023-11-22 11:36:31 ｜ info: GET /post/999998 ｜ 200 ｜ 5.745 ms
 ```
+
+## 참고문헌
+
+> https://dev.mysql.com/doc/refman/8.0/en/with.html#common-table-expressions-recursion-limits

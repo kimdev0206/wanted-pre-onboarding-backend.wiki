@@ -8,14 +8,14 @@ main 브랜치에서 분기한 B 브랜치의 작업을 마쳤고, main에 merge
 
 merge 이후, merge 커밋에 포함된 커밋들 중 최근 커밋 메시지를 수정하고 싶었습니다.
 
-## A 방법
+## (성공) main과 분기된 브랜치 모두 수정
 
 1. main 브랜치를 merge 커밋 이전 상태로 되돌립니다.
 2. B 브랜치에서 `git rebase -i HEAD~1` 을 입력합니다. HEAD~1은 해당 브랜치의 최근 커밋을 의미합니다. 
 3. B 브랜치에서 커밋의 상태를 reword 로 변경후, 커밋 메시지를 수정합니다.
 4. main 브랜치에서 다시 B 브랜치를 merge 합니다.
 
-## (실패) B 방법
+## (실패) main 브랜치만 수정
 
 1. main 브랜치에서 `git rebase -i HEAD~1` 을 입력합니다. main 브랜치에서 최근 커밋은 merge 커밋입니다.
 2. git rebase -i 내부에서 merge 커밋에 포함된 커밋들을 확인할 수 있습니다. 이중 최근 커밋만 상태를 reword로 변경후, 커밋 메시지를 수정합니다.
@@ -25,7 +25,7 @@ merge 이후, merge 커밋에 포함된 커밋들 중 최근 커밋 메시지를
 
 ![image](https://github.com/yongki150/wanted-pre-onboarding-backend/assets/53007747/0aa65d6a-bf57-48b6-859f-ebe2521aebb2)
 
-## C 방법
+## (성공) main 브랜치만 수정
 
 1. main 브랜치에서 `git rebase -i --rebase-merges HEAD~1` 을 입력합니다. 
 2. git rebase -i 내부에서 merge 커밋에 포함된 커밋들을 확인할 수 있습니다. 이중 최근 커밋만 상태를 reword로 변경후, 커밋 메시지를 수정합니다.

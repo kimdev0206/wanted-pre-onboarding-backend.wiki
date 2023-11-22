@@ -24,7 +24,7 @@ post_seq|user_seq|post_title                       |post_content|created_at     
        1|      28|Human Optimization Architect     |            |2023-11-21 20:29:22|2023-11-21 20:29:22|         0|
 ```
 
-## 1. (실패) INT 타입 최댓값
+## (실패) INT 타입 최댓값
 
 최상단 게시글 일련번호만 예외로 MySQL의 INT 타입 최댓값을 설정합니다. (`postSeq = 2_147_483_647`)
 
@@ -51,7 +51,7 @@ post_seq  |user_seq|post_title                         |post_content|created_at 
 
 하지만, 앞으로 게시글 생성을 할 수 없습니다.
 
-## 2. (실패) SQL MODE
+## (실패) SQL MODE
 
 auto increment 에서 0을 허용합니다.
 
@@ -71,6 +71,10 @@ VALUES
 
 DB 레벨에서는 적용되었습니다. 즉, 적용할 수 없는 방법입니다.
 
-## 3. 1부터 시작
+## (해결) 1부터 시작
 
 더이상 어렵게 진행하지 않게, 최상단 게시글 일련번호를 1부터 시작하도록 하였습니다.
+
+## 참고문헌
+
+> https://dev.mysql.com/doc/refman/8.0/en/integer-types.html

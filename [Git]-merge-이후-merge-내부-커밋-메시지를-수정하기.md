@@ -27,7 +27,7 @@ merge 이후, merge 커밋에 포함된 커밋들 중 최근 커밋 메시지를
 
 1. main 브랜치에서 `git rebase -i --rebase-merges HEAD~1` 을 입력합니다. 
 2. git rebase -i 내부에서 merge 커밋에 포함된 커밋들을 확인할 수 있습니다. 이중 최근 커밋만 상태를 reword로 변경후, 커밋 메시지를 수정합니다.
-3. merge 커밋에 포함된 최근 커밋 메시지가 수정되었고, merge 커밋도 유지되어있습니다.
+3. merge 커밋이 유지되었습니다. 또한, merge 커밋에 포함된 커밋들 중 수정 대상의 커밋 메시지의 해시만 바뀌게 되었습니다.
 
 ![image](https://github.com/yongki150/wanted-pre-onboarding-backend/assets/53007747/907e8f31-64d3-4c6d-aff1-f141cae9f540)
 

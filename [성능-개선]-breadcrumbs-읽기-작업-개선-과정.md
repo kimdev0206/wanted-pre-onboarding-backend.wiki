@@ -247,7 +247,7 @@ FROM
 
 - 기존 post 테이블에 super_seq 칼럼을 제거하였습니다.
 
-  ```text
+  ```txt
   Field       |Type        |Null|Key|Default          |Extra                                        |
   ------------+------------+----+---+-----------------+---------------------------------------------+
   post_seq    |int         |NO  |PRI|                 |auto_increment                               |
@@ -260,7 +260,7 @@ FROM
 
 - 또한, post_has_closure 테이블을 추가하였습니다.
 
-  ```text
+  ```txt
   Field     |Type|Null|Key|Default|Extra|
   ----------+----+----+---+-------+-----+
   super_seq |int |NO  |PRI|       |     |

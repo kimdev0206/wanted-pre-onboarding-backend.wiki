@@ -2,6 +2,8 @@
 > 
 > - 로컬 환경에서 Node.js (v18.17.1) 와 MySQL (v8.0.35)을 직접 설치하였습니다.
 > - 게시글을 자동화해서 삽입하였습니다. (depth = 10 설정시, 게시글 10개 생성)
+>
+>   게시글은 자식을 한개씩만 가지고 있습니다.
 > > WARNING:
 > > 
 > > 클로저 테이블 방법에서 요구되는 매핑 테이블 삽입 과정에서, 생성 개수와 불일치 발생. 즉, 유실된 것을 감지하였습니다.
@@ -61,4 +63,74 @@ async function deleteBreadcrumbs({ postSeq, userSeq }) {
 }
 ```
 
+### 단위 테스트 처리시간 결과
+
+```bash
+ PASS  usecases/post-breadcrumbs-usecase.test.js (6.7 s)
+  부모 게시글 일련번호 수정
+    √ 부모 게시글 일련번호 수정 (162 ms)
+    √ 부모 게시글 일련번호 수정 (변경된 요소 존재하지 않음) (29 ms)
+  게시글 삭제 후, 부모 게시글과 손자 게시글 계층 연결
+    √ 게시글 삭제 후, 부모 게시글과 손자 게시글 계층 연결 (27 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       3 passed, 3 total
+Snapshots:   0 total
+Time:        6.822 s, estimated 8 s
+```
+
 ## 클로저 테이블
+
+### 수정 작업 주요 비즈니스 로직
+
+```sql
+UPDATE
+  post_has_closure
+SET
+  super_seq = ${superSeq}
+WHERE
+  super_seq = (
+    SELECT
+      TB.super_seq
+    FROM (
+      SELECT
+        super_seq
+      FROM post_has_closure
+      WHERE
+        sub_seq = ${postSeq}
+      ORDER BY
+        super_seq DESC
+      LIMIT
+        1
+    ) AS TB
+  );
+```
+
+### 삭제 작업 주요 비즈니스 로직
+
+```sql
+DELETE
+FROM
+  post_has_closure
+WHERE
+  super_seq = ${postSeq}
+  OR sub_seq = ${postSeq};
+```
+
+### 단위 테스트 처리시간 결과
+
+[재귀 쿼리 방법의 처리시간 결과](#단위-테스트-처리시간-결과)와 비교하였을 때, 큰 차이가 보이지 않습니다. 게시글의 자손 수를 늘렸을 때는 삭제 작업에 대한 성능 향상을 기대해볼 수 있습니다.
+
+```bash
+ PASS  usecases/post-breadcrumbs-usecase.test.js (7.293 s)
+  부모 게시글 일련번호 수정
+    √ 부모 게시글 일련번호 수정 (204 ms)
+    √ 부모 게시글 일련번호 수정 (변경된 요소 존재하지 않음) (42 ms)
+  게시글 삭제 후, 부모 게시글과 손자 게시글 계층 연결
+    √ 게시글 삭제 후, 부모 게시글과 손자 게시글 계층 연결 (85 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       3 passed, 3 total
+Snapshots:   0 total
+Time:        7.415 s
+```

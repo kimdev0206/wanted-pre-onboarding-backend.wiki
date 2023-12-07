@@ -26,7 +26,7 @@ post_title  |varchar(60) |NO  |   |                 |                           
 post_content|varchar(600)|YES |   |                 |                                             |
 created_at  |timestamp   |NO  |   |CURRENT_TIMESTAMP|DEFAULT_GENERATED                            |
 updated_at  |timestamp   |NO  |   |CURRENT_TIMESTAMP|DEFAULT_GENERATED on update CURRENT_TIMESTAMP|
-parent_seq  |int         |YES |   |                 |                                             |
+super_seq   |int         |YES |   |                 |                                             |
 ```
 
 ### 주요 비즈니스 로직
@@ -39,11 +39,11 @@ const getBreadcrumbs = async (postSeq) => {
   const result = [];
 
   while (true) {
-    const [parentRow] = await repository.selectParentPostSeq(postSeq);
+    const [row] = await repository.selectSuperSeq(postSeq);
 
-    if (!parentRow) break;
+    if (!row) break;
 
-    postSeq = parentRow.postSeq;
+    postSeq = row.postSeq;
     result.push(postSeq);
   }
 
@@ -79,7 +79,7 @@ post_title  |varchar(60) |NO  |   |                 |                           
 post_content|varchar(600)|YES |   |                 |                                             |
 created_at  |timestamp   |NO  |   |CURRENT_TIMESTAMP|DEFAULT_GENERATED                            |
 updated_at  |timestamp   |NO  |   |CURRENT_TIMESTAMP|DEFAULT_GENERATED on update CURRENT_TIMESTAMP|
-parent_seq  |int         |YES |   |                 |                                             |
+super_seq   |int         |YES |   |                 |                                             |
 depth       |int         |NO  |   |                 |                                             |
 ```
 
@@ -93,12 +93,12 @@ const getBreadcrumbs = async (postSeq) => {
   const result = [];
 
   while (true) {
-    const [parentRow] = await repository.selectParentPostSeq(postSeq);
+    const [row] = await repository.selectSuperSeq(postSeq);
 
-    if (!parentRow) break;
+    if (!row) break;
 
-    postSeq = parentRow.postSeq;
-    result[parentRow.depth] = postSeq;
+    postSeq = row.postSeq;
+    result[row.depth] = postSeq;
   }
 
   return result;
@@ -137,7 +137,7 @@ post_title  |varchar(60) |NO  |   |                 |                           
 post_content|varchar(600)|YES |   |                 |                                             |
 created_at  |timestamp   |NO  |   |CURRENT_TIMESTAMP|DEFAULT_GENERATED                            |
 updated_at  |timestamp   |NO  |   |CURRENT_TIMESTAMP|DEFAULT_GENERATED on update CURRENT_TIMESTAMP|
-parent_seq  |int         |YES |   |                 |                                             |
+super_seq   |int         |YES |   |                 |                                             |
 path        |json        |YES |   |                 |                                             |
 ```
 
@@ -199,7 +199,7 @@ breadcrumbs를 도출하기 위해 루프를 돌며 부모게시글 일련번호
 WITH RECURSIVE cte AS (
   SELECT 
     post_seq, 
-    parent_seq 
+    super_seq 
   FROM 
     post 
   WHERE 
@@ -207,10 +207,10 @@ WITH RECURSIVE cte AS (
   UNION ALL 
   SELECT 
     p.post_seq, 
-    p.parent_seq 
+    p.super_seq 
   FROM 
     post AS p 
-    INNER JOIN cte AS c ON c.parent_seq = p.post_seq
+    INNER JOIN cte AS c ON c.super_seq = p.post_seq
 ) 
 SELECT 
   post_seq AS postSeq 
@@ -245,7 +245,7 @@ FROM
 
 ### 테이블 변경여부
 
-- 기존 post 테이블에 parent_seq 칼럼을 제거하였습니다.
+- 기존 post 테이블에 super_seq 칼럼을 제거하였습니다.
 
   ```text
   Field       |Type        |Null|Key|Default          |Extra                                        |
@@ -263,7 +263,7 @@ FROM
   ```text
   Field     |Type|Null|Key|Default|Extra|
   ----------+----+----+---+-------+-----+
-  parent_seq|int |NO  |PRI|       |     |
+  super_seq |int |NO  |PRI|       |     |
   sub_seq   |int |NO  |PRI|       |     |
   ```
 
@@ -273,10 +273,10 @@ breadcrumbs를 도출하기 위해 게시글 일련번호와 매핑된 조상 �
 
 ```sql
 SELECT
-  parent_seq AS postSeq
+  super_seq AS postSeq
 FROM post AS p
 LEFT JOIN post_has_closure AS pc 
-  ON p.post_seq = pc.parent_seq
+  ON p.post_seq = pc.super_seq
 WHERE 
   pc.sub_seq = ${postSeq};
 ```

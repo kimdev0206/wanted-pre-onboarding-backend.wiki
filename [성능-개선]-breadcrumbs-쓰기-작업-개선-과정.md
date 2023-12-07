@@ -1,15 +1,14 @@
 > NOTE:
 > 
 > - 로컬 환경에서 Node.js (v18.17.1) 와 MySQL (v8.0.35)을 직접 설치하였습니다.
-> - 게시글을 자동화해서 삽입하였습니다. (depth = 10 설정시, 게시글 10개 생성)
+> - 게시글을 자동화해서 삽입하였습니다 (depth = 10 설정시, 게시글 10개 생성). 현재 게시글은 자식을 한개씩만 가지고 있습니다.
 >
->   게시글은 자식을 한개씩만 가지고 있습니다.
-> > WARNING:
-> > 
-> > 클로저 테이블 방법에서 요구되는 매핑 테이블 삽입 과정에서, 생성 개수와 불일치 발생. 즉, 유실된 것을 감지하였습니다.
-> - jest 프레임워크에서 제공하는 처리 시간을 기준으로 측정하였습니다.
-> 
+>   > WARNING:
+>   > 
+>   > 클로저 테이블 방법에서 요구되는 매핑 테이블 삽입 과정에서, 생성 개수와 불일치 발생. 즉, 유실된 것을 감지하였습니다.
+> - jest 프레임워크에서 제공하는 실행시간을 기준으로 측정하였습니다. 
 > - 쓰기 작업 시나리오는 다음과 같습니다.
+>
 >   <table>
 >   <tr>
 >   <th>수정 작업 시나리오</th>
@@ -22,6 +21,22 @@
 >   </table>
 
 ## 재귀 쿼리
+
+### 테이블 정보
+
+post 테이블입니다.
+
+```txt
+Field       |Type        |Null|Key|Default          |Extra                                        |
+------------+------------+----+---+-----------------+---------------------------------------------+
+post_seq    |int         |NO  |PRI|                 |auto_increment                               |
+user_seq    |int         |NO  |MUL|                 |                                             |
+post_title  |varchar(60) |NO  |   |                 |                                             |
+post_content|varchar(600)|YES |   |                 |                                             |
+created_at  |timestamp   |NO  |   |CURRENT_TIMESTAMP|DEFAULT_GENERATED                            |
+updated_at  |timestamp   |NO  |   |CURRENT_TIMESTAMP|DEFAULT_GENERATED on update CURRENT_TIMESTAMP|
+super_seq   |int         |YES |   |                 |                                             |
+```
 
 ### 수정 작업 주요 비즈니스 로직
 
@@ -63,7 +78,7 @@ async function deleteBreadcrumbs({ postSeq, userSeq }) {
 }
 ```
 
-### 단위 테스트 처리시간 결과
+### 단위 테스트 실행시간 결과
 
 ```bash
  PASS  usecases/post-breadcrumbs-usecase.test.js (6.7 s)
@@ -80,6 +95,30 @@ Time:        6.822 s, estimated 8 s
 ```
 
 ## 클로저 테이블
+
+### 테이블 정보
+
+- post 테이블입니다.
+
+  ```txt
+  Field       |Type        |Null|Key|Default          |Extra                                        |
+  ------------+------------+----+---+-----------------+---------------------------------------------+
+  post_seq    |int         |NO  |PRI|                 |auto_increment                               |
+  user_seq    |int         |NO  |MUL|                 |                                             |
+  post_title  |varchar(60) |NO  |   |                 |                                             |
+  post_content|varchar(600)|YES |   |                 |                                             |
+  created_at  |timestamp   |NO  |   |CURRENT_TIMESTAMP|DEFAULT_GENERATED                            |
+  updated_at  |timestamp   |NO  |   |CURRENT_TIMESTAMP|DEFAULT_GENERATED on update CURRENT_TIMESTAMP|
+  ```
+
+- 계층 관계를 정의한 post_has_closure 테이블입니다. post 테이블과 관계를 맺지 않았습니다.
+
+  ```txt
+  Field     |Type|Null|Key|Default|Extra|
+  ----------+----+----+---+-------+-----+
+  super_seq |int |NO  |PRI|       |     |
+  sub_seq   |int |NO  |PRI|       |     |
+  ```
 
 ### 수정 작업 주요 비즈니스 로직
 
@@ -119,7 +158,7 @@ WHERE
 
 ### 단위 테스트 처리시간 결과
 
-[재귀 쿼리 방법의 처리시간 결과](#단위-테스트-처리시간-결과)와 비교하였을 때, 큰 차이가 보이지 않습니다. 게시글의 자손 수를 늘렸을 때는 삭제 작업에 대한 성능 향상을 기대해볼 수 있습니다.
+[재귀 쿼리 방법의 실행시간 결과](#단위-테스트-실행시간-결과)와 비교하였을 때, 큰 차이가 보이지 않습니다. 게시글의 자손 수를 늘렸을 때는 삭제 작업에 대한 성능 향상을 기대해볼 수 있습니다.
 
 ```bash
  PASS  usecases/post-breadcrumbs-usecase.test.js (7.293 s)

@@ -7,10 +7,9 @@
 </tr>
 <tr>
 <td>
-<img src="https://github.com/yongki150/wanted-pre-onboarding-backend/assets/53007747/6286d667-8d2c-4131-ae5c-492256dab48f"/>
+<img src="https://github.com/yongki150/wanted-pre-onboarding-backend/assets/53007747/342b8447-ce99-4d70-b3f2-603c47d7347a"/>
 </td>
 <td>
-
 <table>
 <tr>
 <th>삭제 전</th>

@@ -1,15 +1,13 @@
 > NOTE:
 > 
 > - 로컬 환경에서 Node.js (v18.17.1) 와 MySQL (v8.0.35)을 직접 설치하였습니다.
-> - 게시글을 자동화해서 삽입하였습니다. 
-> 
->   maxLv = 10, siblingSize = 1,000 설정시,
->   - 재귀 쿼리 방법: 게시글 9,001/9,001개 삽입
->   - 클로저 테이블 방법: 게시글 + 계층 매핑 데이터 53,456/54,001개 삽입, 545개 유실
+> - 게시글을 자동화해서 삽입하였습니다. maxLv = 10, siblingSize = 1,000 설정시,
+>   - 재귀 쿼리 방법: 게시글 9,001/9,001개 삽입합니다.
+>   - 클로저 테이블 방법: 게시글 + 계층 매핑 데이터 53,456/54,001개 삽입, 545개 유실합니다.
 > 
 >     > WARNING:
 >     > 
->     > 클로저 테이블 방법은 계층 관계를 정의한 매핑 테이블 레코드 생성이 필요합니다. Promise.allSettled()을 통한 삽입 과정에서, 프로미스가 유실된 것을 감지하였습니다. 어떤 것이 유실된 것인지 모니터링이 필요합니다.
+>     > Promise.allSettled()을 통한 삽입 과정에서, 프로미스가 유실된 것을 감지하였습니다. 어떤 것이 유실된 것인지 모니터링이 필요합니다.
 > - jest 프레임워크에서 제공하는 실행시간을 기준으로 측정하였습니다. 
 > - 쓰기 작업 시나리오는 다음과 같습니다.
 >
@@ -19,7 +17,7 @@
 >   <th>삭제 작업 시나리오</th>
 >   </tr>
 >   <tr>
->   <td><img src="https://github.com/yongki150/wanted-pre-onboarding-backend/assets/53007747/169eefa7-2c29-4e31-9ec9-750f57ba19b7"/></td>
+>   <td><img src="https://github.com/yongki150/wanted-pre-onboarding-backend/assets/53007747/d62aab11-8527-474a-9f7c-7e3995844f39"/></td>
 >   <td><img src="https://github.com/yongki150/wanted-pre-onboarding-backend/assets/53007747/e5f3289e-bf70-4375-986a-25f43b4324dd"/></td>
 >   </tr>
 >   </table>

@@ -1,3 +1,9 @@
+## 배경
+
+[[성능 개선] breadcrumbs 읽기 작업 개선 과정](https://github.com/yongki150/wanted-pre-onboarding-backend/wiki/%5B%EC%84%B1%EB%8A%A5-%EA%B0%9C%EC%84%A0%5D-breadcrumbs-%EC%9D%BD%EA%B8%B0-%EC%9E%91%EC%97%85-%EA%B0%9C%EC%84%A0-%EA%B3%BC%EC%A0%95)에서 성공한 두 가지 방법을 비교한 뒤, 최종 breadcrumbs 구현 방법을 선정합니다.
+
+<br/>
+
 > NOTE:
 > 
 > - 로컬 환경에서 Node.js (v18.17.1) 와 MySQL (v8.0.35)을 직접 설치하였습니다.

@@ -1,11 +1,15 @@
 > NOTE:
 > 
 > - 로컬 환경에서 Node.js (v18.17.1) 와 MySQL (v8.0.35)을 직접 설치하였습니다.
-> - 게시글을 자동화해서 삽입하였습니다 (depth = 10 설정시, 게시글 10개 생성). 현재 게시글은 자식을 한개씩만 가지고 있습니다.
->
->   > WARNING:
->   > 
->   > 클로저 테이블 방법은 계층 관계를 정의한 매핑 테이블 레코드 생성이 필요합니다. Promise.allSettled()을 통한 삽입 과정에서, 2-5개의 프로미스가 유실된 것을 감지하였습니다. 어떤 것이 유실된 것인지 모니터링이 필요합니다.
+> - 게시글을 자동화해서 삽입하였습니다. 
+> 
+>   maxLv = 10, siblingSize = 1,000 설정시,
+>   - 재귀 쿼리 방법: 게시글 9,001/9,001개 삽입
+>   - 클로저 테이블 방법: 게시글 + 계층 매핑 데이터 53,456/54,001개 삽입, 545개 유실
+> 
+>     > WARNING:
+>     > 
+>     > 클로저 테이블 방법은 계층 관계를 정의한 매핑 테이블 레코드 생성이 필요합니다. Promise.allSettled()을 통한 삽입 과정에서, 프로미스가 유실된 것을 감지하였습니다. 어떤 것이 유실된 것인지 모니터링이 필요합니다.
 > - jest 프레임워크에서 제공하는 실행시간을 기준으로 측정하였습니다. 
 > - 쓰기 작업 시나리오는 다음과 같습니다.
 >
@@ -15,8 +19,8 @@
 >   <th>삭제 작업 시나리오</th>
 >   </tr>
 >   <tr>
->   <td><img src="https://github.com/yongki150/wanted-pre-onboarding-backend/assets/53007747/717a5a7c-be62-4540-9dee-1e72c5ee342d"/></td>
->   <td><img src="https://github.com/yongki150/wanted-pre-onboarding-backend/assets/53007747/6286d667-8d2c-4131-ae5c-492256dab48f"/></td>
+>   <td><img src="https://github.com/yongki150/wanted-pre-onboarding-backend/assets/53007747/169eefa7-2c29-4e31-9ec9-750f57ba19b7"/></td>
+>   <td><img src="https://github.com/yongki150/wanted-pre-onboarding-backend/assets/53007747/e5f3289e-bf70-4375-986a-25f43b4324dd"/></td>
 >   </tr>
 >   </table>
 
@@ -80,19 +84,37 @@ async function deleteBreadcrumbs({ postSeq, userSeq }) {
 
 ### 단위 테스트 실행시간 결과
 
-```bash
- PASS  usecases/post-breadcrumbs-usecase.test.js (6.7 s)
-  부모 게시글 일련번호 수정
-    √ 부모 게시글 일련번호 수정 (162 ms)
-    √ 부모 게시글 일련번호 수정 (변경된 요소 존재하지 않음) (29 ms)
-  게시글 삭제 후, 부모 게시글과 손자 게시글 계층 연결
-    √ 게시글 삭제 후, 부모 게시글과 손자 게시글 계층 연결 (27 ms)
+- 단일 자식
 
-Test Suites: 1 passed, 1 total
-Tests:       3 passed, 3 total
-Snapshots:   0 total
-Time:        6.822 s, estimated 8 s
-```
+  ```bash
+  PASS  usecases/post-breadcrumbs-usecase.test.js (6.7 s)
+    부모 게시글 일련번호 수정
+      √ 부모 게시글 일련번호 수정 (162 ms)
+      √ 부모 게시글 일련번호 수정 (변경된 요소 존재하지 않음) (29 ms)
+    게시글 삭제 후, 부모 게시글과 손자 게시글 계층 연결
+      √ 게시글 삭제 후, 부모 게시글과 손자 게시글 계층 연결 (27 ms)
+
+  Test Suites: 1 passed, 1 total
+  Tests:       3 passed, 3 total
+  Snapshots:   0 total
+  Time:        6.822 s, estimated 8 s
+  ```
+
+- 다중 자식
+
+  ```bash
+  PASS  usecases/post-breadcrumbs-usecase.test.js (9.545 s)
+    부모 게시글 일련번호 수정
+      √ 부모 게시글 일련번호 수정 (216 ms)
+      √ 부모 게시글 일련번호 수정 (변경된 요소 존재하지 않음) (30 ms)
+    게시글 삭제 후, 부모 게시글과 손자 게시글 계층 연결
+      √ 게시글 삭제 후, 부모 게시글과 손자 게시글 계층 연결 (1538 ms)
+
+  Test Suites: 1 passed, 1 total
+  Tests:       3 passed, 3 total
+  Snapshots:   0 total
+  Time:        10.291 s
+  ```
 
 ## 클로저 테이블
 
@@ -160,16 +182,20 @@ WHERE
 
 [재귀 쿼리 방법의 실행시간 결과](#단위-테스트-실행시간-결과)와 비교하였을 때, 큰 차이가 보이지 않습니다. 게시글의 자손 수를 늘렸을 때는 삭제 작업에 대한 성능 향상을 기대해볼 수 있습니다.
 
-```bash
- PASS  usecases/post-breadcrumbs-usecase.test.js (7.293 s)
-  부모 게시글 일련번호 수정
-    √ 부모 게시글 일련번호 수정 (204 ms)
-    √ 부모 게시글 일련번호 수정 (변경된 요소 존재하지 않음) (42 ms)
-  게시글 삭제 후, 부모 게시글과 손자 게시글 계층 연결
-    √ 게시글 삭제 후, 부모 게시글과 손자 게시글 계층 연결 (85 ms)
+- 단일 자식
 
-Test Suites: 1 passed, 1 total
-Tests:       3 passed, 3 total
-Snapshots:   0 total
-Time:        7.415 s
-```
+  ```bash
+  PASS  usecases/post-breadcrumbs-usecase.test.js (7.293 s)
+    부모 게시글 일련번호 수정
+      √ 부모 게시글 일련번호 수정 (204 ms)
+      √ 부모 게시글 일련번호 수정 (변경된 요소 존재하지 않음) (42 ms)
+    게시글 삭제 후, 부모 게시글과 손자 게시글 계층 연결
+      √ 게시글 삭제 후, 부모 게시글과 손자 게시글 계층 연결 (85 ms)
+
+  Test Suites: 1 passed, 1 total
+  Tests:       3 passed, 3 total
+  Snapshots:   0 total
+  Time:        7.415 s
+  ```
+
+- 다중 자식

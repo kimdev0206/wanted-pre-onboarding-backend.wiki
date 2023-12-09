@@ -25,11 +25,10 @@
 >   <th>삭제 작업 시나리오</th>
 >   </tr>
 >   <tr>
->   <td><img src="https://github.com/yongki150/wanted-pre-onboarding-backend/assets/53007747/9a20c1a9-5a24-4a68-ad59-3dba2099773c"/></td>
->   <td><img src="https://github.com/yongki150/wanted-pre-onboarding-backend/assets/53007747/96b22f97-c66a-4d1d-84ba-fb9b4322ea7c"/></td>
+>   <td><img src="https://github.com/yongki150/wanted-pre-onboarding-backend/assets/53007747/347a7414-660c-4660-958a-783104b83294"/></td>
+>   <td><img src="https://github.com/yongki150/wanted-pre-onboarding-backend/assets/53007747/dd284938-d438-4f52-8c38-e18103bd4ad1"/></td>
 >   </tr>
 >   </table>
-
 
 ## 재귀 쿼리
 

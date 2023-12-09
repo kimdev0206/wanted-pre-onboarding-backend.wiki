@@ -11,14 +11,16 @@
 > NOTE:
 > 
 > - 로컬 환경에서 Node.js (v18.17.1) 와 MySQL (v8.0.35)을 직접 설치하였습니다.
-> - 게시글을 자동화해서 삽입하였습니다. maxLv = 10, siblingSize = 1,000 설정시,
->   - 재귀 쿼리 방법: 게시글 9,001개 삽입합니다.
->   - 클로저 테이블 방법: (게시글 + 계층 간 매핑 데이터) 54,001개 삽입합니다.
+> - 게시글을 자동화해서 삽입하였습니다. maxLv = 10, siblingSize = 100 설정 시,
+>   - 재귀 쿼리 방법: 게시글 901개 삽입합니다.
+>   - 클로저 테이블 방법: (게시글 + 계층 간 매핑 데이터) 5,401개 삽입합니다.
 > 
 >     > WARNING:
 >     > 
->     > 클로저 테이블 방법의 Promise.allSettled()을 통한 삽입 과정에서, **간혹 프로미스가 유실(cf. 545/54,001개 유실)되는 것을 감지하였습니다. 어떤 것이 유실된 것인지 모니터링이 필요합니다.**
-> - jest 프레임워크에서 제공하는 실행시간을 기준으로 측정하였습니다. 
+>     > siblingSize = 1,000 설정 시, 클로저 테이블 방법의 Promise.allSettled()을 통한 삽입 과정에서, **간혹 프로미스가 유실(cf. 4/54,001개 유실)되는 것을 감지하였습니다. 어떤 것이 유실된 것인지 모니터링이 필요합니다.**
+> - jest 프레임워크에서 제공하는 실행시간을 기준으로 측정하였습니다.
+> 
+>   삭제 작업 테스트 시, jest hook(beforeEach, afterEach) 을 제거한 채 테스트하였습니다. 방법마다 hook 구현이 다른데, hook 은 처리시간에 포함되기 때문입니다.
 > - 쓰기 작업 시나리오는 다음과 같습니다.
 >
 >   <table>
@@ -27,10 +29,11 @@
 >   <th>삭제 작업 시나리오</th>
 >   </tr>
 >   <tr>
->   <td><img src="https://github.com/yongki150/wanted-pre-onboarding-backend/assets/53007747/d62aab11-8527-474a-9f7c-7e3995844f39"/></td>
->   <td><img src="https://github.com/yongki150/wanted-pre-onboarding-backend/assets/53007747/e5f3289e-bf70-4375-986a-25f43b4324dd"/></td>
+>   <td><img src="https://github.com/yongki150/wanted-pre-onboarding-backend/assets/53007747/9a20c1a9-5a24-4a68-ad59-3dba2099773c"/></td>
+>   <td><img src="https://github.com/yongki150/wanted-pre-onboarding-backend/assets/53007747/96b22f97-c66a-4d1d-84ba-fb9b4322ea7c"/></td>
 >   </tr>
 >   </table>
+
 
 ## 재귀 쿼리
 
@@ -92,39 +95,21 @@ async function deleteBreadcrumbs({ postSeq, userSeq }) {
 
 ### 단위 테스트 실행시간 결과
 
-- 단일 자식
+```bash
+ PASS  usecases/post-breadcrumbs-usecase.test.js (7.535 s)
+  부모 게시글 일련번호 수정
+    √ 부모 게시글 일련번호 수정 (220 ms)
+    √ 부모 게시글 일련번호 수정 (변경된 요소 존재하지 않음) (38 ms)
+  게시글 삭제 후, 부모 게시글과 손자 게시글 계층 연결
+    √ 게시글 삭제 후, 부모 게시글과 손자 게시글 계층 연결 (205 ms)
 
-  ```bash
-  PASS  usecases/post-breadcrumbs-usecase.test.js (6.7 s)
-    부모 게시글 일련번호 수정
-      √ 부모 게시글 일련번호 수정 (162 ms)
-      √ 부모 게시글 일련번호 수정 (변경된 요소 존재하지 않음) (29 ms)
-    게시글 삭제 후, 부모 게시글과 손자 게시글 계층 연결
-      √ 게시글 삭제 후, 부모 게시글과 손자 게시글 계층 연결 (27 ms)
+Test Suites: 1 passed, 1 total
+Tests:       3 passed, 3 total
+Snapshots:   0 total
+Time:        7.675 s, estimated 8 s
+```
 
-  Test Suites: 1 passed, 1 total
-  Tests:       3 passed, 3 total
-  Snapshots:   0 total
-  Time:        6.822 s, estimated 8 s
-  ```
-
-- 다중 자식
-
-  ```bash
-  PASS  usecases/post-breadcrumbs-usecase.test.js (9.545 s)
-    부모 게시글 일련번호 수정
-      √ 부모 게시글 일련번호 수정 (216 ms)
-      √ 부모 게시글 일련번호 수정 (변경된 요소 존재하지 않음) (30 ms)
-    게시글 삭제 후, 부모 게시글과 손자 게시글 계층 연결
-      √ 게시글 삭제 후, 부모 게시글과 손자 게시글 계층 연결 (1538 ms)
-
-  Test Suites: 1 passed, 1 total
-  Tests:       3 passed, 3 total
-  Snapshots:   0 total
-  Time:        10.291 s
-  ```
-
-## 클로저 테이블
+## (절반만 성공) 클로저 테이블
 
 ### 테이블 정보
 
@@ -188,36 +173,18 @@ WHERE
 
 ### 단위 테스트 처리시간 결과
 
-- 단일 자식
+[재귀 쿼리 방법의 실행시간 결과](#단위-테스트-실행시간-결과)와 비교하였을 때, 삭제 작업에 대해서 처리시간이 향상되었습니다.
 
-  ```bash
-  PASS  usecases/post-breadcrumbs-usecase.test.js (7.293 s)
-    부모 게시글 일련번호 수정
-      √ 부모 게시글 일련번호 수정 (204 ms)
-      √ 부모 게시글 일련번호 수정 (변경된 요소 존재하지 않음) (42 ms)
-    게시글 삭제 후, 부모 게시글과 손자 게시글 계층 연결
-      √ 게시글 삭제 후, 부모 게시글과 손자 게시글 계층 연결 (85 ms)
+```bash
+PASS  usecases/post-breadcrumbs-usecase.test.js (7.754 s)
+부모 게시글 일련번호 수정
+  √ 부모 게시글 일련번호 수정 (320 ms)
+  √ 부모 게시글 일련번호 수정 (변경된 요소 존재하지 않음) (47 ms)
+게시글 삭제 후, 부모 게시글과 손자 게시글 계층 연결
+  √ 게시글 삭제 후, 부모 게시글과 손자 게시글 계층 연결 (34 ms)
 
-  Test Suites: 1 passed, 1 total
-  Tests:       3 passed, 3 total
-  Snapshots:   0 total
-  Time:        7.415 s
-  ```
-
-- 다중 자식
-
-  [재귀 쿼리 방법의 실행시간 결과](#단위-테스트-실행시간-결과)와 비교하였을 때, 삭제 작업에 대해서 성능 향상을 기대해보았지만 큰 차이가 보이지 않습니다.
-
-  ```bash
-  PASS  usecases/post-breadcrumbs-usecase.test.js (9.554 s)
-  부모 게시글 일련번호 수정
-    √ 부모 게시글 일련번호 수정 (289 ms)
-    √ 부모 게시글 일련번호 수정 (변경된 요소 존재하지 않음) (25 ms)
-  게시글 삭제 후, 부모 게시글과 손자 게시글 계층 연결
-    √ 게시글 삭제 후, 부모 게시글과 손자 게시글 계층 연결 (1582 ms)
-
-  Test Suites: 1 passed, 1 total
-  Tests:       3 passed, 3 total
-  Snapshots:   0 total
-  Time:        9.681 s, estimated 10 s
-  ```
+Test Suites: 1 passed, 1 total
+Tests:       3 passed, 3 total
+Snapshots:   0 total
+Time:        7.903 s, estimated 8 s
+```

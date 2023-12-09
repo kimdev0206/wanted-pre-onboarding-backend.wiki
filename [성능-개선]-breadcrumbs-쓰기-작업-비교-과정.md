@@ -14,20 +14,9 @@
 > - 게시글을 자동화해서 삽입하였습니다. maxLv = 10, siblingSize = 100 설정 시,
 >   - 재귀 쿼리 방법: 게시글 901개 삽입합니다.
 >   - 클로저 테이블 방법: (게시글 + 계층 간 매핑 데이터) 5,401개 삽입합니다.
-> 
->     > WARNING:
->     >  
->     > siblingSize = 1,000 설정 시, 클로저 테이블 방법의 Promise.allSettled()을 통한 삽입 과정에서, **간혹 프로미스가 유실(cf. 4/54,001개 유실)되는 것을 감지하였습니다. 어떤 것이 유실된 것인지 모니터링이 필요합니다.**
 > - jest 프레임워크에서 제공하는 실행시간을 기준으로 측정하였습니다.
 > 
 >   삭제 작업 테스트 시, jest hook(beforeEach, afterEach) 을 제거한 채 테스트하였습니다. 방법마다 hook 구현이 다른데, hook 은 처리시간에 포함되기 때문입니다.
->     > WARNING:
->     >
->     > siblingSize = 1,000 설정 및 클로저 테이블 방법의 삭제 작업 테스트 시, jest hook(afterEach) 에서 timeout 에러가 발생합니다.
->     > ```bash
->     > thrown: "Exceeded timeout of 5000 ms for a hook. 
->     > Add a timeout value to this test to increase the timeout, if this is a long-running test. See https://jestjs.io/docs/api#testname-fn-timeout."
->     > ```
 > - 쓰기 작업 시나리오는 다음과 같습니다.
 >
 >   <table>
@@ -117,6 +106,16 @@ Time:        7.675 s, estimated 8 s
 ```
 
 ## (절반만 성공) 클로저 테이블
+
+> WARNING:
+> 
+> siblingSize = 1,000 설정 시, 다음과 같은 이슈가 발생합니다.
+> - Promise.allSettled()을 사용한 테스트 데이터 삽입 과정에서, **간혹** 프로미스가 유실(cf. 4/54,001개 유실)되는 것을 감지하였습니다. 어떤 것이 유실된 것인지 모니터링이 필요합니다.
+> - 삭제 작업 테스트 시, jest hook(afterEach) 에서 timeout 에러가 발생합니다.
+>   ```bash
+>   thrown: "Exceeded timeout of 5000 ms for a hook. 
+>   Add a timeout value to this test to increase the timeout, if this is a long-running test. See https://jestjs.io/docs/api#testname-fn-timeout."
+>   ```
 
 ### 테이블 정보
 

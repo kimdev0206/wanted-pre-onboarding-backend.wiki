@@ -109,7 +109,7 @@ Time:        7.675 s, estimated 8 s
 > WARNING:
 > 
 > siblingSize = 1,000 설정 시, 다음과 같은 이슈가 발생합니다.
-> - Promise.allSettled()을 사용한 테스트 데이터 삽입 과정에서, **간혹** 프로미스가 유실(cf. 4/54,000개 유실)되는 것을 감지하였습니다. 어떤 것이 유실된 것인지 모니터링이 필요합니다.
+> - Promise.allSettled()을 사용한 테스트 데이터 삽입 과정에서, Post 테이블의 대상이되는 프로미스가 유실(cf. 4/54,000개 유실)되는 것을 감지하였습니다. 어떤 것이 유실된 것인지 모니터링이 필요합니다.
 > - 삭제 작업 테스트 시, jest hook(afterEach) 에서 timeout 에러가 발생합니다.
 >   ```bash
 >   thrown: "Exceeded timeout of 5000 ms for a hook. 

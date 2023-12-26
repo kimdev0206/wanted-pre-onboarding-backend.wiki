@@ -2,12 +2,12 @@
 > 
 > - 로컬 환경에서 Node.js (v18.17.1) 와 MySQL (v8.0.35)을 직접 설치하였습니다.
 > - 게시글을 자동화해서 삽입하였습니다. (depth = 1,000 설정시, 게시글 999개 생성)
->  > WARNING:
->  >
->  > depth = 1001 부터는 [(성공) 재귀 쿼리](#성공-재귀-쿼리) 방법에서 제약이 있습니다.
->  > ```sql
->  > SQL Error [3636] [HY000]: Recursive query aborted after 1001 iterations. Try increasing @@cte_max_recursion_depth to a larger value.
->  > ```
+>    > WARNING:
+>    >
+>    > depth = 1001 부터는 [(성공) 재귀 쿼리](#성공-재귀-쿼리) 방법에서 제약이 있습니다.
+>    > ```sql
+>    > SQL Error [3636] [HY000]: Recursive query aborted after 1001 iterations. Try increasing @@cte_max_recursion_depth to a larger value.
+>    > ```
 > - postSeq (게시글 일련번호) = 999,998의 경우, 최대 depth인 998의 breadcrumbs를 보유합니다.
 > - morgan 패키지에서 제공하는 http reponse time 을 기준으로 측정하였습니다. 즉, API ↔ DB 간의 처리시간만 측정합니다.
 

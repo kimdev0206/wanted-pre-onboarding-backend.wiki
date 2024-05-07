@@ -11,11 +11,7 @@
 >    > ```
 > - postSeq (게시글 일련번호) = 999,998의 경우, 최대 depth인 998의 breadcrumbs를 보유합니다.
 
-## 기존 posts 테이블 사용
-
-### 테이블 변경여부
-
-기존 posts 테이블 입니다.
+## posts 테이블 초기 설계
 
 ```txt
 Field    |Type        |Null|Key|Default|Extra         |
@@ -29,8 +25,7 @@ super_seq|int unsigned|NO  |   |1      |              |
 
 ### 주요 비즈니스 로직
 
-breadcrumbs를 도출하기 위해 루프를 돌며 부모게시글 일련번호를 탐색합니다.
-breadcrumbs는 최상단 게시글에서 최하단 게시글 순으로 제공하기 때문에 reverse 메소드로 순서를 바꿉니다.
+breadcrumbs 를 도출하기 위해, 루프를 돌며 부모 게시글 일련번호를 탐색합니다. breadcrumbs 를 오름차순으로 제공하기 위해, reverse 메소드로 순서를 바꿉니다.
 
 ```js
 const getBreadcrumbs = async (postSeq) => {
@@ -81,8 +76,7 @@ depth    |int         |NO  |   |       |              |
 
 ### 주요 비즈니스 로직
 
-breadcrumbs를 도출하기 위해 루프를 돌며 부모게시글 일련번호를 탐색합니다.
-탐색과 동시에 depth를 breadcrumbs의 인덱스로 사용합니다. 즉, 탐색 이후 순서를 바꿀 필요가 없습니다.
+breadcrumbs 를 도출하기 위해, 루프를 돌며 부모 게시글 일련번호를 탐색합니다. 탐색과 동시에 depth를 breadcrumbs의 인덱스로 사용합니다. 이로써 breadcrumbs 를 오름차순으로 제공 시, 배열의 순서를 바꿀 필요가 없습니다.
 
 ```js
 const getBreadcrumbs = async (postSeq) => {
@@ -144,10 +138,12 @@ SELECT
   ...
   p.path AS path
 FROM 
-  user AS u 
-  INNER JOIN post AS p ON u.user_seq = p.user_seq 
+  users AS u 
+INNER JOIN 
+  posts AS p 
+  ON u.user_seq = p.user_seq 
 WHERE 
-  p.post_seq = ${postSeq};
+  p.post_seq = ?;
 ```
 
 ### API 처리시간 결과
@@ -187,7 +183,7 @@ WHERE
 
 ### 주요 비즈니스 로직
 
-breadcrumbs를 도출하기 위해 루프를 돌며 부모게시글 일련번호 탐색을 API단에서 하지 않고, DB단에서 처리합니다.
+breadcrumbs를 도출하기 위해, 루프를 돌며 부모 게시글 일련번호를 탐색하는 작업을 API단에서 하지 않고 DB단에서 처리합니다.
 
 ```sql
 WITH RECURSIVE cte AS (
@@ -262,16 +258,18 @@ FROM cte;
 
 ### 주요 비즈니스 로직
 
-breadcrumbs를 도출하기 위해 게시글 일련번호와 매핑된 조상 게시글 일련번호를 모두 가져옵니다.
+breadcrumbs를 도출하기 위해 게시글 일련번호가 super_seq 로 매핑된 데이터를 모두 가져옵니다.
 
 ```sql
 SELECT
   super_seq AS postSeq
-FROM post AS p
-LEFT JOIN post_has_closure AS pc 
+FROM 
+  posts AS p
+LEFT JOIN 
+  post_has_closure AS pc 
   ON p.post_seq = pc.super_seq
 WHERE 
-  pc.sub_seq = ${postSeq};
+  pc.sub_seq = ?;
 ```
 
 ### API 처리시간 결과

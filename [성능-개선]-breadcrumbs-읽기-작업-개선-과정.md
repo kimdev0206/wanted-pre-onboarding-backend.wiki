@@ -10,7 +10,6 @@
 >    > SQL Error [3636] [HY000]: Recursive query aborted after 1001 iterations. Try increasing @@cte_max_recursion_depth to a larger value.
 >    > ```
 > - postSeq (게시글 일련번호) = 999,998의 경우, 최대 depth인 998의 breadcrumbs를 보유합니다.
-> - morgan 패키지에서 제공하는 http reponse time 을 기준으로 측정하였습니다. 즉, API ↔ DB 간의 처리시간만 측정합니다.
 
 ## 기존 posts 테이블 사용
 
@@ -192,25 +191,26 @@ breadcrumbs를 도출하기 위해 루프를 돌며 부모게시글 일련번호
 
 ```sql
 WITH RECURSIVE cte AS (
-  SELECT 
-    post_seq, 
-    super_seq 
-  FROM 
-    post 
-  WHERE 
-    post_seq = ${postSeq} 
-  UNION ALL 
-  SELECT 
-    p.post_seq, 
-    p.super_seq 
-  FROM 
-    post AS p 
-    INNER JOIN cte AS c ON c.super_seq = p.post_seq
-) 
-SELECT 
-  post_seq AS postSeq 
-FROM 
-  cte;
+  SELECT
+    post_seq,
+    super_seq
+  FROM
+    posts
+  WHERE
+    post_seq = ?
+  UNION ALL
+  SELECT
+    p.post_seq,
+    p.super_seq
+  FROM
+    posts AS p
+  INNER JOIN 
+    cte AS c
+    ON p.post_seq = c.super_seq
+)
+SELECT
+  post_seq AS postSeq
+FROM cte;
 ```
 
 ### API 처리시간 결과

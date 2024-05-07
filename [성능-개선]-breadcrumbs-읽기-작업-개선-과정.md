@@ -12,22 +12,20 @@
 > - postSeq (게시글 일련번호) = 999,998의 경우, 최대 depth인 998의 breadcrumbs를 보유합니다.
 > - morgan 패키지에서 제공하는 http reponse time 을 기준으로 측정하였습니다. 즉, API ↔ DB 간의 처리시간만 측정합니다.
 
-## 기존 post 테이블 사용
+## 기존 posts 테이블 사용
 
 ### 테이블 변경여부
 
-기존 post 테이블 입니다.
+기존 posts 테이블 입니다.
 
 ```txt
-Field       |Type        |Null|Key|Default          |Extra                                        |
-------------+------------+----+---+-----------------+---------------------------------------------+
-post_seq    |int         |NO  |PRI|                 |auto_increment                               |
-user_seq    |int         |NO  |MUL|                 |                                             |
-post_title  |varchar(60) |NO  |   |                 |                                             |
-post_content|varchar(600)|YES |   |                 |                                             |
-created_at  |timestamp   |NO  |   |CURRENT_TIMESTAMP|DEFAULT_GENERATED                            |
-updated_at  |timestamp   |NO  |   |CURRENT_TIMESTAMP|DEFAULT_GENERATED on update CURRENT_TIMESTAMP|
-super_seq   |int         |YES |   |                 |                                             |
+Field    |Type        |Null|Key|Default|Extra         |
+---------+------------+----+---+-------+--------------+
+post_seq |int unsigned|NO  |PRI|       |auto_increment|
+user_seq |int         |NO  |MUL|       |              |
+title    |varchar(60) |NO  |   |       |              |
+content  |varchar(600)|YES |   |       |              |
+super_seq|int unsigned|NO  |   |1      |              |
 ```
 
 ### 주요 비즈니스 로직
@@ -69,19 +67,17 @@ const getBreadcrumbs = async (postSeq) => {
 
 ### 테이블 변경여부
 
-기존 post 테이블에 depth 칼럼을 추가하였습니다.
+기존 posts 테이블에 depth 칼럼을 추가하였습니다.
 
 ```txt
-Field       |Type        |Null|Key|Default          |Extra                                        |
-------------+------------+----+---+-----------------+---------------------------------------------+
-post_seq    |int         |NO  |PRI|                 |auto_increment                               |
-user_seq    |int         |NO  |MUL|                 |                                             |
-post_title  |varchar(60) |NO  |   |                 |                                             |
-post_content|varchar(600)|YES |   |                 |                                             |
-created_at  |timestamp   |NO  |   |CURRENT_TIMESTAMP|DEFAULT_GENERATED                            |
-updated_at  |timestamp   |NO  |   |CURRENT_TIMESTAMP|DEFAULT_GENERATED on update CURRENT_TIMESTAMP|
-super_seq   |int         |YES |   |                 |                                             |
-depth       |int         |NO  |   |                 |                                             |
+Field    |Type        |Null|Key|Default|Extra         |
+---------+------------+----+---+-------+--------------+
+post_seq |int unsigned|NO  |PRI|       |auto_increment|
+user_seq |int         |NO  |MUL|       |              |
+title    |varchar(60) |NO  |   |       |              |
+content  |varchar(600)|YES |   |       |              |
+super_seq|int unsigned|NO  |   |1      |              |
+depth    |int         |NO  |   |       |              |
 ```
 
 ### 주요 비즈니스 로직
@@ -108,7 +104,7 @@ const getBreadcrumbs = async (postSeq) => {
 
 ### API 처리시간 결과
 
-- [기존 post 테이블 사용](#기존-post-테이블-사용) 방법과 큰 차이가 없습니다. 즉, reverse 메소드의 비용은 적습니다.
+- [기존 posts 테이블 사용](#기존-posts-테이블-사용) 방법과 큰 차이가 없습니다. 즉, reverse 메소드의 비용은 적습니다.
 
   ```bash
   2023-11-22 11:17:54 ｜ info: GET /post/999998 ｜ 200 ｜ 711.773 ms
@@ -127,19 +123,17 @@ const getBreadcrumbs = async (postSeq) => {
 
 ### 테이블 변경여부
 
-기존 post 테이블에 path 칼럼을 추가하였습니다.
+기존 posts 테이블에 path 칼럼을 추가하였습니다.
 
 ```txt
-Field       |Type        |Null|Key|Default          |Extra                                        |
-------------+------------+----+---+-----------------+---------------------------------------------+
-post_seq    |int         |NO  |PRI|                 |auto_increment                               |
-user_seq    |int         |NO  |MUL|                 |                                             |
-post_title  |varchar(60) |NO  |   |                 |                                             |
-post_content|varchar(600)|YES |   |                 |                                             |
-created_at  |timestamp   |NO  |   |CURRENT_TIMESTAMP|DEFAULT_GENERATED                            |
-updated_at  |timestamp   |NO  |   |CURRENT_TIMESTAMP|DEFAULT_GENERATED on update CURRENT_TIMESTAMP|
-super_seq   |int         |YES |   |                 |                                             |
-path        |json        |YES |   |                 |                                             |
+Field    |Type        |Null|Key|Default|Extra         |
+---------+------------+----+---+-------+--------------+
+post_seq |int unsigned|NO  |PRI|       |auto_increment|
+user_seq |int         |NO  |MUL|       |              |
+title    |varchar(60) |NO  |   |       |              |
+content  |varchar(600)|YES |   |       |              |
+super_seq|int unsigned|NO  |   |1      |              |
+path     |json        |YES |   |       |              |
 ```
 
 ### 주요 비즈니스 로직
@@ -159,7 +153,7 @@ WHERE
 
 ### API 처리시간 결과
 
-- [기존 post 테이블 사용](#기존-post-테이블-사용) 방법과, [depth 칼럼 추가](#실패-depth-칼럼-추가) 방법과 비교하면 처리시간이 크게 향상되었습니다. 
+- [기존 posts 테이블 사용](#기존-posts-테이블-사용) 방법과, [depth 칼럼 추가](#실패-depth-칼럼-추가) 방법과 비교하면 처리시간이 크게 향상되었습니다. 
 
   ```bash
   2023-11-22 11:29:48 ｜ info: GET /post/999998 ｜ 200 ｜ 12.550 ms
@@ -190,7 +184,7 @@ WHERE
 
 ### 테이블 변경여부
 
-기존 post 테이블 입니다.
+기존 posts 테이블을 변경하지 않습니다.
 
 ### 주요 비즈니스 로직
 
@@ -246,17 +240,15 @@ FROM
 
 ### 테이블 변경여부
 
-- 기존 post 테이블에 super_seq 칼럼을 제거하였습니다.
+- 기존 posts 테이블에 super_seq 칼럼을 제거하였습니다.
 
   ```txt
-  Field       |Type        |Null|Key|Default          |Extra                                        |
-  ------------+------------+----+---+-----------------+---------------------------------------------+
-  post_seq    |int         |NO  |PRI|                 |auto_increment                               |
-  user_seq    |int         |NO  |MUL|                 |                                             |
-  post_title  |varchar(60) |NO  |   |                 |                                             |
-  post_content|varchar(600)|YES |   |                 |                                             |
-  created_at  |timestamp   |NO  |   |CURRENT_TIMESTAMP|DEFAULT_GENERATED                            |
-  updated_at  |timestamp   |NO  |   |CURRENT_TIMESTAMP|DEFAULT_GENERATED on update CURRENT_TIMESTAMP|
+  Field    |Type        |Null|Key|Default|Extra         |
+  ---------+------------+----+---+-------+--------------+
+  post_seq |int unsigned|NO  |PRI|       |auto_increment|
+  user_seq |int         |NO  |MUL|       |              |
+  title    |varchar(60) |NO  |   |       |              |
+  content  |varchar(600)|YES |   |       |              |
   ```
 
 - 또한, post_has_closure 테이블을 추가하였습니다.
@@ -295,7 +287,7 @@ WHERE
   2023-12-03 00:59:26 ｜ info: GET /post/999998 ｜ 200 ｜ 6.176 ms
   2023-12-03 00:59:27 ｜ info: GET /post/999998 ｜ 200 ｜ 5.942 ms
   ```
-- post_has_closure 테이블의 레코드 저장 비용이 큽니다. post 테이블의 게시글의 depth 개수만큼 post_has_closure 테이블에 레코드를 가지고 있기 때문입니다.
+- post_has_closure 테이블의 레코드 저장 비용이 큽니다. posts 테이블의 게시글의 depth 개수만큼 post_has_closure 테이블에 레코드를 가지고 있기 때문입니다.
 
 ## 참고문헌
 

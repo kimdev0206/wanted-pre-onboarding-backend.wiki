@@ -214,14 +214,12 @@ FROM cte;
 - [path 칼럼 추가](#절반만-성공-path-칼럼-추가) 방법과 비슷한 처리시간 향상을 보여줍니다. 
 
   ```bash
-  2023-11-22 11:36:25 ｜ info: GET /post/999998 ｜ 200 ｜ 26.605 ms
-  2023-11-22 11:36:26 ｜ info: GET /post/999998 ｜ 200 ｜ 11.166 ms
-  2023-11-22 11:36:27 ｜ info: GET /post/999998 ｜ 200 ｜ 9.776 ms
-  2023-11-22 11:36:28 ｜ info: GET /post/999998 ｜ 200 ｜ 9.662 ms
-  2023-11-22 11:36:29 ｜ info: GET /post/999998 ｜ 200 ｜ 6.683 ms
-  2023-11-22 11:36:30 ｜ info: GET /post/999998 ｜ 200 ｜ 6.329 ms
-  2023-11-22 11:36:30 ｜ info: GET /post/999998 ｜ 200 ｜ 5.370 ms
-  2023-11-22 11:36:31 ｜ info: GET /post/999998 ｜ 200 ｜ 5.745 ms
+  Call to getPost took 31 ms
+  Call to getPost took 8 ms
+  Call to getPost took 11 ms
+  Call to getPost took 7 ms
+  Call to getPost took 5 ms
+  Call to getPost took 6 ms
   ```
 
 - 다음과 같이 수정에 대한 비용도 감소합니다.

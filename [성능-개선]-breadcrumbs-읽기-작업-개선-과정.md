@@ -54,7 +54,7 @@ const getBreadcrumbs = async (postSeq) => {
 
 ### 테이블 변경여부
 
-기존 posts 테이블에 depth 칼럼을 추가하였습니다.
+posts 테이블 초기 설계에 depth 칼럼을 추가하였습니다.
 
 ```txt
 Field    |Type         |Null|Key|Default|Extra         |
@@ -90,7 +90,7 @@ const getBreadcrumbs = async (postSeq) => {
 
 ### API 처리시간 결과
 
-- [기존 posts 테이블 사용](#기존-posts-테이블-사용) 방법과 큰 차이가 없습니다. 즉, reverse 메소드의 비용은 적습니다.
+- [posts 테이블 초기 설계](#posts-테이블-초기-설계) 방법과 차이가 없습니다. 즉, reverse 메소드의 비용은 적습니다.
 
   ```bash
   2023-11-22 11:17:54 ｜ info: GET /post/999998 ｜ 200 ｜ 711.773 ms
@@ -109,7 +109,7 @@ const getBreadcrumbs = async (postSeq) => {
 
 ### 테이블 변경여부
 
-기존 posts 테이블에 path 칼럼을 추가하였습니다.
+posts 테이블 초기 설계에 path 칼럼을 추가하였습니다.
 
 ```txt
 Field    |Type         |Null|Key|Default|Extra         |
@@ -141,7 +141,7 @@ WHERE
 
 ### API 처리시간 결과
 
-- [기존 posts 테이블 사용](#기존-posts-테이블-사용) 방법과, [depth 칼럼 추가](#실패-depth-칼럼-추가) 방법과 비교하면 처리시간이 크게 향상되었습니다. 
+- [posts 테이블 초기 설계](#posts-테이블-초기-설계) 방법과, [depth 칼럼 추가](#실패-depth-칼럼-추가) 방법과 비교하면 처리시간이 크게 향상되었습니다. 
 
   ```bash
   2023-11-22 11:29:48 ｜ info: GET /post/999998 ｜ 200 ｜ 12.550 ms
@@ -179,7 +179,7 @@ WHERE
 
 ### 테이블 변경여부
 
-기존 posts 테이블을 변경하지 않습니다.
+posts 테이블 초기 설계를 변경하지 않습니다.
 
 ### 주요 비즈니스 로직
 
@@ -234,7 +234,7 @@ FROM cte;
 
 ### 테이블 변경여부
 
-- 기존 posts 테이블에 super_seq 칼럼을 제거하였습니다.
+- posts 테이블 초기 설계에 super_seq 칼럼을 제거하였습니다.
 
   ```txt
   Field   |Type         |Null|Key|Default|Extra         |

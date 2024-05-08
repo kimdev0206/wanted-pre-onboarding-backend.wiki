@@ -60,30 +60,30 @@ WHERE
 
 ### 삭제 작업 주요 비즈니스 로직
 
-자식 게시글을 찾는 비용이 큽니다. 자식이 여러개일 경우, 각 자식의 breadcrumbs를 조회해서 삭제하고자 하는 현재 게시글과 일치하는지를 확인해야하기 때문입니다.
-
 ```js
-async function deleteBreadcrumbs({ postSeq, userSeq }) {
-  const [..., superTree, child] = await Promise.all([
-    ...
-    getSuperTree(postSeq),
-    getChild(postSeq),
+ test("게시글 삭제 후, 부모 게시글과 손자 게시글 계층 연결", async () => {
+  const [supers, subs] = await Promise.all([
+    repository.selectSupers(postSeq),
+    repository.selectSubs(postSeq),
   ]);
 
-  const promises = child.map((subSeq) => getSuperTree(subSeq));
-
-  const subSeq = [await Promise.allSettled(promises)].filter(
-    (superTree) => (postSeq = superTree.at(-1))
+  const updatePosts = subs.map((each) =>
+    repository.updateSupers({
+      userSeq,
+      superSeq: supers.at(-1).postSeq,
+      postSeq: each.postSeq,
+    })
   );
-  const superSeq = superTree.at(-1);
 
-  await Promise.allSettled([
-    repository.updateSuperTree({ postSeq: subSeq, userSeq, superSeq }),
-    repository.deletePost({ postSeq, userSeq }),
+  const results = await Promise.allSettled([
+    ...updatePosts,
+    repository.deletePost({
+      userSeq,
+      postSeq,
+    }),
   ]);
-
-  return Promise.resolve(statusCodes.NO_CONTENT);
-}
+  expect(isAllSettled(results)).toBe(true);
+});
 ```
 
 ### 단위 테스트 실행시간 결과

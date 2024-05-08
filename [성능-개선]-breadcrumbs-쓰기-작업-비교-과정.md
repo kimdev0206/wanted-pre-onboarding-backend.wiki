@@ -34,30 +34,28 @@
 
 ### 테이블 정보
 
-post 테이블입니다.
+posts 테이블입니다.
 
 ```txt
-Field       |Type        |Null|Key|Default          |Extra                                        |
-------------+------------+----+---+-----------------+---------------------------------------------+
-post_seq    |int         |NO  |PRI|                 |auto_increment                               |
-user_seq    |int         |NO  |MUL|                 |                                             |
-post_title  |varchar(60) |NO  |   |                 |                                             |
-post_content|varchar(600)|YES |   |                 |                                             |
-created_at  |timestamp   |NO  |   |CURRENT_TIMESTAMP|DEFAULT_GENERATED                            |
-updated_at  |timestamp   |NO  |   |CURRENT_TIMESTAMP|DEFAULT_GENERATED on update CURRENT_TIMESTAMP|
-super_seq   |int         |YES |   |                 |                                             |
+Field    |Type        |Null|Key|Default|Extra         |
+---------+------------+----+---+-------+--------------+
+post_seq |int unsigned|NO  |PRI|       |auto_increment|
+user_seq |int         |NO  |MUL|       |              |
+title    |varchar(60) |NO  |   |       |              |
+content  |varchar(600)|YES |   |       |              |
+super_seq|int unsigned|NO  |   |1      |              |
 ```
 
 ### 수정 작업 주요 비즈니스 로직
 
 ```sql
 UPDATE
-  post
+  posts
 SET
-  super_seq = ${superSeq}
+  super_seq = ?
 WHERE 
-  user_seq = ${userSeq}
-  AND post_seq = ${postSeq};
+  user_seq = ?
+  AND post_seq = ?;
 ```
 
 ### 삭제 작업 주요 비즈니스 로직

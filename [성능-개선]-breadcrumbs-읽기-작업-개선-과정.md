@@ -1,31 +1,24 @@
 > NOTE:
 > 
-> - 로컬 환경에서 Node.js (v18.17.1) 와 MySQL (v8.0.35)을 직접 설치하였습니다.
-> - 게시글을 자동화해서 삽입하였습니다. (depth = 1,000 설정시, 게시글 999개 생성)
-> 
->    > WARNING:
->    >
->    > depth = 1001 부터는 [(성공) 재귀 쿼리](#성공-재귀-쿼리) 방법에서 제약이 있습니다.
->    > ```sql
->    > SQL Error [3636] [HY000]: Recursive query aborted after 1001 iterations. Try increasing @@cte_max_recursion_depth to a larger value.
->    > ```
-> - postSeq (게시글 일련번호) = 999,998의 경우, 최대 depth인 998의 breadcrumbs를 보유합니다.
+> - 로컬 환경에서 `Node.js (v18.17.1)` 와 `MySQL (v8.0.35)` 을 직접 설치하였습니다.
+> - 계층 게시글 삽입을 자동화 하였습니다. `depth = 1,000` 설정 시, 게시글 999 개 생성합니다.
+> - 게시글 일련번호 (postSeq) = 999,998 의 경우, 최대 depth 인 998 의 계층 게시글을 보유합니다.
 
 ## posts 테이블 초기 설계
 
 ```txt
-Field    |Type        |Null|Key|Default|Extra         |
----------+------------+----+---+-------+--------------+
-post_seq |int unsigned|NO  |PRI|       |auto_increment|
-user_seq |int         |NO  |MUL|       |              |
-title    |varchar(60) |NO  |   |       |              |
-content  |varchar(600)|YES |   |       |              |
-super_seq|int unsigned|NO  |   |1      |              |
+Field    |Type         |Null|Key|Default|Extra         |
+---------+-------------+----+---+-------+--------------+
+post_seq |int          |NO  |PRI|       |auto_increment|
+user_seq |int          |NO  |MUL|       |              |
+title    |varchar(60)  |NO  |   |       |              |
+content  |varchar(8000)|YES |   |       |              |
+super_seq|int          |NO  |   |1      |              |
 ```
 
 ### 주요 비즈니스 로직
 
-breadcrumbs 를 도출하기 위해, 루프를 돌며 부모 게시글 일련번호를 탐색합니다. breadcrumbs 를 오름차순으로 제공하기 위해, reverse 메소드로 순서를 바꿉니다.
+계층 정보를 도출하기 위해, 루프를 돌며 부모 게시글 일련번호를 탐색합니다. 계층 정보를 오름차순으로 제공하기 위해, reverse 메소드로 순서를 바꿉니다.
 
 ```js
 const getBreadcrumbs = async (postSeq) => {
@@ -64,19 +57,19 @@ const getBreadcrumbs = async (postSeq) => {
 기존 posts 테이블에 depth 칼럼을 추가하였습니다.
 
 ```txt
-Field    |Type        |Null|Key|Default|Extra         |
----------+------------+----+---+-------+--------------+
-post_seq |int unsigned|NO  |PRI|       |auto_increment|
-user_seq |int         |NO  |MUL|       |              |
-title    |varchar(60) |NO  |   |       |              |
-content  |varchar(600)|YES |   |       |              |
-super_seq|int unsigned|NO  |   |1      |              |
-depth    |int         |NO  |   |       |              |
+Field    |Type         |Null|Key|Default|Extra         |
+---------+-------------+----+---+-------+--------------+
+post_seq |int          |NO  |PRI|       |auto_increment|
+user_seq |int          |NO  |MUL|       |              |
+title    |varchar(60)  |NO  |   |       |              |
+content  |varchar(8000)|YES |   |       |              |
+super_seq|int          |NO  |   |1      |              |
+depth    |int          |NO  |   |       |              |
 ```
 
 ### 주요 비즈니스 로직
 
-breadcrumbs 를 도출하기 위해, 루프를 돌며 부모 게시글 일련번호를 탐색합니다. 탐색과 동시에 depth를 breadcrumbs의 인덱스로 사용합니다. 이로써 breadcrumbs 를 오름차순으로 제공 시, 배열의 순서를 바꿀 필요가 없습니다.
+계층 정보를 도출하기 위해, 루프를 돌며 부모 게시글 일련번호를 탐색합니다. 탐색과 동시에 depth를 계층 정보의 인덱스로 사용합니다. 이로써 계층 정보를 오름차순으로 제공 시, 배열의 순서를 바꿀 필요가 없습니다.
 
 ```js
 const getBreadcrumbs = async (postSeq) => {
@@ -119,14 +112,14 @@ const getBreadcrumbs = async (postSeq) => {
 기존 posts 테이블에 path 칼럼을 추가하였습니다.
 
 ```txt
-Field    |Type        |Null|Key|Default|Extra         |
----------+------------+----+---+-------+--------------+
-post_seq |int unsigned|NO  |PRI|       |auto_increment|
-user_seq |int         |NO  |MUL|       |              |
-title    |varchar(60) |NO  |   |       |              |
-content  |varchar(600)|YES |   |       |              |
-super_seq|int unsigned|NO  |   |1      |              |
-path     |json        |YES |   |       |              |
+Field    |Type         |Null|Key|Default|Extra         |
+---------+-------------+----+---+-------+--------------+
+post_seq |int          |NO  |PRI|       |auto_increment|
+user_seq |int          |NO  |MUL|       |              |
+title    |varchar(60)  |NO  |   |       |              |
+content  |varchar(8000)|YES |   |       |              |
+super_seq|int          |NO  |   |1      |              |
+path     |json         |YES |   |       |              |
 ```
 
 ### 주요 비즈니스 로직
@@ -177,13 +170,20 @@ WHERE
 
 ## (성공) 재귀 쿼리
 
+> WARNING:
+>
+> depth = 1001 부터 제약이 있습니다.
+> ```sql
+> SQL Error [3636] [HY000]: Recursive query aborted after 1001 iterations. Try increasing @@cte_max_recursion_depth to a larger value.
+> ```
+
 ### 테이블 변경여부
 
 기존 posts 테이블을 변경하지 않습니다.
 
 ### 주요 비즈니스 로직
 
-breadcrumbs를 도출하기 위해, 루프를 돌며 부모 게시글 일련번호를 탐색하는 작업을 API단에서 하지 않고 DB단에서 처리합니다.
+계층 정보를 도출하기 위해, 루프를 돌며 부모 게시글 일련번호를 탐색하는 작업을 API단에서 하지 않고 DB단에서 처리합니다.
 
 ```sql
 WITH RECURSIVE cte AS (
@@ -237,12 +237,12 @@ FROM cte;
 - 기존 posts 테이블에 super_seq 칼럼을 제거하였습니다.
 
   ```txt
-  Field    |Type        |Null|Key|Default|Extra         |
-  ---------+------------+----+---+-------+--------------+
-  post_seq |int unsigned|NO  |PRI|       |auto_increment|
-  user_seq |int         |NO  |MUL|       |              |
-  title    |varchar(60) |NO  |   |       |              |
-  content  |varchar(600)|YES |   |       |              |
+  Field   |Type         |Null|Key|Default|Extra         |
+  --------+-------------+----+---+-------+--------------+
+  post_seq|int          |NO  |PRI|       |auto_increment|
+  user_seq|int          |NO  |MUL|       |              |
+  title   |varchar(60)  |NO  |   |       |              |
+  content |varchar(8000)|YES |   |       |              |
   ```
 
 - 또한, post_has_closure 테이블을 추가하였습니다.
@@ -256,7 +256,7 @@ FROM cte;
 
 ### 주요 비즈니스 로직
 
-breadcrumbs를 도출하기 위해 게시글 일련번호가 super_seq 로 매핑된 데이터를 모두 가져옵니다.
+계층 정보를 도출하기 위해 게시글 일련번호가 super_seq 로 매핑된 데이터를 모두 가져옵니다.
 
 ```sql
 SELECT
@@ -275,13 +275,12 @@ WHERE
 - [재귀 쿼리](#성공-재귀-쿼리) 방법과 비슷한 처리시간 향상을 보여줍니다.
 
   ```bash
-  2023-12-03 00:59:21 ｜ info: GET /post/999998 ｜ 200 ｜ 22.453 ms
-  2023-12-03 00:59:23 ｜ info: GET /post/999998 ｜ 200 ｜ 10.461 ms
-  2023-12-03 00:59:24 ｜ info: GET /post/999998 ｜ 200 ｜ 11.470 ms
-  2023-12-03 00:59:24 ｜ info: GET /post/999998 ｜ 200 ｜ 9.930 ms
-  2023-12-03 00:59:25 ｜ info: GET /post/999998 ｜ 200 ｜ 9.177 ms
-  2023-12-03 00:59:26 ｜ info: GET /post/999998 ｜ 200 ｜ 6.176 ms
-  2023-12-03 00:59:27 ｜ info: GET /post/999998 ｜ 200 ｜ 5.942 ms
+  Call to getPost took 28 ms
+  Call to getPost took 13 ms
+  Call to getPost took 10 ms
+  Call to getPost took 13 ms
+  Call to getPost took 9 ms
+  Call to getPost took 11 ms
   ```
 - post_has_closure 테이블의 레코드 저장 비용이 큽니다. posts 테이블의 게시글의 depth 개수만큼 post_has_closure 테이블에 레코드를 가지고 있기 때문입니다.
 

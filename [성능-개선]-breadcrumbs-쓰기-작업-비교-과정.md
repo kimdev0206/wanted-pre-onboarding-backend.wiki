@@ -37,13 +37,13 @@
 posts 테이블입니다.
 
 ```txt
-Field    |Type        |Null|Key|Default|Extra         |
----------+------------+----+---+-------+--------------+
-post_seq |int unsigned|NO  |PRI|       |auto_increment|
-user_seq |int         |NO  |MUL|       |              |
-title    |varchar(60) |NO  |   |       |              |
-content  |varchar(600)|YES |   |       |              |
-super_seq|int unsigned|NO  |   |1      |              |
+Field    |Type         |Null|Key|Default|Extra         |
+---------+-------------+----+---+-------+--------------+
+post_seq |int          |NO  |PRI|       |auto_increment|
+user_seq |int          |NO  |MUL|       |              |
+title    |varchar(60)  |NO  |   |       |              |
+content  |varchar(8000)|YES |   |       |              |
+super_seq|int          |NO  |   |1      |              |
 ```
 
 ### 수정 작업 주요 비즈니스 로직
@@ -118,23 +118,21 @@ Time:        7.675 s, estimated 8 s
 - post 테이블입니다.
 
   ```txt
-  Field       |Type        |Null|Key|Default          |Extra                                        |
-  ------------+------------+----+---+-----------------+---------------------------------------------+
-  post_seq    |int         |NO  |PRI|                 |auto_increment                               |
-  user_seq    |int         |NO  |MUL|                 |                                             |
-  post_title  |varchar(60) |NO  |   |                 |                                             |
-  post_content|varchar(600)|YES |   |                 |                                             |
-  created_at  |timestamp   |NO  |   |CURRENT_TIMESTAMP|DEFAULT_GENERATED                            |
-  updated_at  |timestamp   |NO  |   |CURRENT_TIMESTAMP|DEFAULT_GENERATED on update CURRENT_TIMESTAMP|
+  Field   |Type         |Null|Key|Default|Extra         |
+  --------+-------------+----+---+-------+--------------+
+  post_seq|int          |NO  |PRI|       |auto_increment|
+  user_seq|int          |NO  |MUL|       |              |
+  title   |varchar(60)  |NO  |   |       |              |
+  content |varchar(8000)|YES |   |       |              |
   ```
 
 - 계층 관계를 정의한 post_has_closure 테이블입니다. post 테이블과 관계를 맺지 않았습니다.
 
   ```txt
-  Field     |Type|Null|Key|Default|Extra|
-  ----------+----+----+---+-------+-----+
-  super_seq |int |NO  |PRI|       |     |
-  sub_seq   |int |NO  |PRI|       |     |
+  Field    |Type|Null|Key|Default|Extra|
+  ---------+----+----+---+-------+-----+
+  super_seq|int |NO  |PRI|       |     |
+  sub_seq  |int |NO  |PRI|       |     |
   ```
 
 ### 수정 작업 주요 비즈니스 로직
@@ -169,8 +167,8 @@ DELETE
 FROM
   post_has_closure
 WHERE
-  super_seq = ${postSeq}
-  OR sub_seq = ${postSeq};
+  super_seq = ?
+  OR sub_seq = ?;
 ```
 
 ### 단위 테스트 처리시간 결과
